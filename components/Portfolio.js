@@ -232,6 +232,23 @@ function Work({ full }) {
             </a>
           ))}
       </div>
+      {full && ["All","Assessment","Analysis"].includes(filter) && (
+        <section aria-label="Lab screenshots" style={{marginTop:42}}>
+          <h2>Inside the labs</h2>
+          {[
+            ["Assessment","OpenVAS","openvas","Four selected results for one host. The 10.0 warning concerns the scanner. The host findings cover legacy TLS and two timestamp disclosures."],
+            ["Analysis","MAC Changer","mac","The first excerpt shows a temporary change. The second shows the restored VMware vendor label. Both hardware addresses are masked."]
+          ].filter(([category])=>filter==="All" || filter===category).map(([,name,file,caption])=>(
+            <figure key={file} style={{margin:"28px 0",maxWidth:1000}}>
+              <h3>{name}</h3>
+              <a href={"/labs/"+file+".png"} target="_blank" rel="noopener noreferrer">
+                <img style={{width:"100%",maxWidth:file==="mac"?640:995,height:"auto",margin:"12px 0"}} src={"/labs/"+file+".png"} alt={name+" screenshot, open full size. "+caption}/>
+              </a>
+              <figcaption>{caption}</figcaption>
+            </figure>
+          ))}
+        </section>
+      )}
     </section>
   );
 }
