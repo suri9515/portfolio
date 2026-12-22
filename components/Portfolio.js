@@ -6,6 +6,22 @@ const linkedin =
   "https://www.linkedin.com/in/venkata-surendra-reddy-allampati-11409929a/";
 const projects = [
   [
+    "OpenVAS assessment",
+    "Assessment",
+    "I reviewed four reported findings, separated a scanner issue from three host findings and prioritized retiring legacy TLS on the host.",
+    "Greenbone · OpenVAS · CVSS",
+    "openvas-vulnerability-assessment",
+    "M4 3h16v18H4zM8 8h8M8 12h5M8 16h3",
+  ],
+  [
+    "MAC Changer lab",
+    "Analysis",
+    "I verified a MAC address change in Kali Linux and examined Ethernet frames in Wireshark to understand the limits of MAC-based access controls.",
+    "Kali Linux · Wireshark · Ethernet",
+    "macchanger-network-lab",
+    "M2 9a14 14 0 0 1 20 0M5 13a10 10 0 0 1 14 0M9 17a5 5 0 0 1 6 0M12 21h.01",
+  ],
+  [
     "AINTA",
     "Analysis",
     "I combined network flow data, Isolation Forest scores and detection rules to flag unusual traffic. The dashboard connects alerts to evidence for review.",
