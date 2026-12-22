@@ -2,7 +2,378 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-gray-900 text-white font-sans transition-colors duration-300;
+:root {
+  --bg: #091116;
+  --panel: #101d24;
+  --line: #263740;
+  --text: #f2f7f8;
+  --muted: #afc0ca;
+  --green: #63e6c2;
+  --ink: #05231e;
+  --tint: #132f2e;
+  color-scheme: dark;
 }
-a { @apply text-blue-400; }
+:root.light {
+  --bg: #f5f9f8;
+  --panel: white;
+  --line: #c6dad7;
+  --text: #10232b;
+  --muted: #465c67;
+  --green: #006951;
+  --ink: #fff;
+  --tint: #dff4ee;
+  color-scheme: light;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    16px/1.6 system-ui,
+    sans-serif;
+}
+.wrap {
+  width: min(1120px, 90%);
+  margin: auto;
+}
+header,
+main section {
+  border-bottom: 1px solid var(--line);
+}
+.bar,
+.brand,
+.row,
+nav,
+.actions,
+.filters,
+.row a,
+.actions a,
+.status {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  min-height: 82px;
+  gap: 38px;
+}
+.brand {
+  gap: 12px;
+  font-weight: 720;
+  font-size: 19px;
+  letter-spacing: -0.6px;
+  margin-right: auto;
+}
+.mark,
+.badge,
+.theme {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+.mark,
+.primary {
+  background: var(--green);
+  color: var(--ink);
+}
+nav {
+  gap: 30px;
+  font-size: 15px;
+}
+nav,
+.theme,
+footer,
+.card .row {
+  color: var(--muted);
+}
+nav a:hover,
+nav [aria-current],
+.row a,
+.theme:hover,
+.filters [aria-pressed="true"],
+.kicker,
+.status,
+h1 span,
+.badge,
+small {
+  color: var(--green);
+}
+.theme,
+.secondary,
+.filters button {
+  border: 1px solid var(--line);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  align-items: center;
+  gap: 4%;
+  padding: 76px 0 84px;
+}
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+h1,
+.block h2 {
+  font-size: clamp(34px, 4vw, 48px);
+}
+.hero h1 {
+  font-size: clamp(48px, 5.5vw, 78px);
+  margin: 23px 0 14px;
+  letter-spacing: -0.065em;
+}
+.hero h2 {
+  font-size: clamp(20px, 1.8vw, 25px);
+  line-height: 1.35;
+  font-weight: 540;
+  letter-spacing: -0.028em;
+}
+p {
+  max-width: 63ch;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-top: 18px;
+}
+.hero p {
+  max-width: 56ch;
+  font-size: 17px;
+}
+.status,
+.kicker,
+small {
+  font:
+    600 12px/1.6 ui-monospace,
+    monospace;
+}
+.status,
+.kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.status {
+  gap: 12px;
+}
+.status i {
+  height: 8px;
+  width: 8px;
+  background: currentColor;
+  border-radius: 100%;
+  box-shadow: 0 0 0 5px var(--tint);
+}
+.actions,
+.filters {
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+.actions a,
+.filters button {
+  gap: 14px;
+  border-radius: 9px;
+  padding: 13px 22px;
+  font-weight: 650;
+  font-size: 15px;
+}
+.primary:hover {
+  opacity: 0.87;
+}
+.secondary:hover,
+.filters button:hover,
+.filters [aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--green);
+}
+.visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: radial-gradient(var(--line) 1px, transparent 1.2px) center/17px
+    17px;
+}
+.orbit {
+  width: 84%;
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  padding: 11px;
+  background: var(--bg);
+}
+.orbit:before,
+.orbit:after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.orbit:before {
+  inset: -2px;
+  border: 3px solid transparent;
+  border-right-color: var(--green);
+  transform: rotate(-24deg);
+}
+.orbit:after {
+  inset: -6%;
+  border: 1px dashed var(--line);
+}
+.orbit img {
+  width: 100%;
+  border-radius: 50%;
+}
+.block {
+  padding: 64px 0;
+}
+.kicker {
+  margin-bottom: 14px;
+}
+.row {
+  justify-content: space-between;
+  gap: 12px;
+}
+.row a {
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 32px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 26px;
+}
+.badge {
+  background: var(--tint);
+  width: 44px;
+  height: 44px;
+}
+.card:hover {
+  border-color: var(--green);
+}
+h3 {
+  font-size: 23px;
+  letter-spacing: -0.03em;
+}
+.card h3 {
+  margin-top: 24px;
+}
+.card p,
+article p {
+  font-size: 15px;
+  margin: 12px 0 20px;
+}
+.card small {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.timeline {
+  margin: 32px 0 8px;
+}
+article {
+  display: grid;
+  grid-template-columns: 25% 1fr;
+  border-top: 1px solid var(--line);
+  padding: 28px 0 8px;
+  gap: 12px;
+}
+article strong {
+  display: block;
+  margin-top: 8px;
+  font-weight: 500;
+}
+.contact {
+  padding-block: 84px;
+}
+footer {
+  padding: 32px 0;
+  font-size: 14px;
+}
+:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 4px;
+}
+@media (max-width: 850px) {
+  .bar {
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px 0;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hero {
+    grid-template-columns: 1.5fr 1fr;
+  }
+  .hero p {
+    font-size: 16px;
+  }
+}
+@media (max-width: 680px) {
+  .hero {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 24px;
+    padding: 32px 0 44px;
+  }
+  .visual {
+    width: 208px;
+    align-self: center;
+  }
+  .hero h1 {
+    font-size: clamp(33px, 10vw, 55px);
+    margin: 16px 0 10px;
+  }
+  .hero h2 {
+    font-size: 20px;
+  }
+  .actions a,
+  .filters button {
+    font-size: 14px;
+    padding: 11px 14px;
+    gap: 7px;
+  }
+  .actions,
+  .filters {
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .cards,
+  article {
+    grid-template-columns: 1fr;
+  }
+  .block {
+    padding: 42px 0;
+  }
+  .block h2 {
+    font-size: 30px;
+  }
+  .row {
+    flex-wrap: wrap;
+  }
+  nav {
+    font-size: 14px;
+  }
+  .card {
+    padding: 22px;
+  }
+}
