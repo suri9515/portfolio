@@ -1,0 +1,69 @@
+"""Relay for Windows. Only the local Relay page can request listed actions."""
+import json
+import os
+import subprocess
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+HOST = '127.0.0.1:8765'
+URL = 'http://' + HOST
+APPS = {'notepad':'notepad.exe','paint':'mspaint.exe','calculator':'calc.exe'}
+FOLDERS = {'downloads':'Downloads','documents':'Documents','explorer':''}
+FILES = {'app.html':'text/html; charset=utf-8','style.css':'text/css','app.js':'text/javascript',
+         'icon.png':'image/png','small.png':'image/png','manifest.webmanifest':'application/manifest+json',
+         'Relay-Windows.zip':'application/zip'}
+
+def launch(name):
+    if name in APPS:
+        subprocess.Popen([str(Path(os.environ['SystemRoot'])/'System32'/APPS[name])])
+    else:
+        os.startfile(str(Path.home()/FOLDERS[name]))
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        name = self.path[1:] or 'app.html'
+        if self.headers.get('Host') != HOST or name not in FILES:
+            return self.send_error(404)
+        if not (ROOT/name).is_file():
+            return self.send_error(404)
+        body = (ROOT/name).read_bytes()
+        self.send_response(200)
+        self.send_header('Content-Type',FILES[name])
+        self.send_header('Content-Length',str(len(body)))
+        self.send_header('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+        self.send_header('Cache-Control','no-store')
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        if (self.headers.get('Host') != HOST or self.headers.get('Origin') != URL
+                or self.path != '/launch' or self.headers.get('Content-Type') != 'application/json'):
+            return self.send_error(403)
+        try:
+            size = int(self.headers.get('Content-Length','0'))
+            if not 0 < size <= 100:
+                return self.send_error(400)
+            name = json.loads(self.rfile.read(size))['name']
+            if not isinstance(name,str) or name not in (*APPS,*FOLDERS):
+                return self.send_error(400)
+        except (ValueError,KeyError,TypeError):
+            return self.send_error(400)
+        try:
+            launch(name)
+        except OSError:
+            return self.send_error(500)
+        self.send_response(204)
+        self.end_headers()
+
+if __name__ == '__main__':
+    if os.name != 'nt':
+        raise SystemExit('This helper runs on Windows only.')
+    with ThreadingHTTPServer(('127.0.0.1',8765),Handler) as server:
+        print('Relay is open at',URL+'/app.html','- Ctrl+C to stop.')
+        webbrowser.open(URL+'/app.html')
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
