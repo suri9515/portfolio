@@ -4,7 +4,7 @@ import relay
 
 class Test(unittest.TestCase):
     def test_actions(self):
-        with relay.ThreadingHTTPServer(('127.0.0.1',0),relay.Handler) as server, patch('relay.launch') as launch:
+        with patch.object(relay,'WINDOWS',True), relay.ThreadingHTTPServer(('127.0.0.1',0),relay.Handler) as server, patch('relay.launch') as launch:
             threading.Thread(target=server.serve_forever,daemon=True).start()
             for origin,name,code in [(relay.URL,'notepad',204),(relay.URL,'cmd',400),('https://example.org','paint',403)]:
                 c=http.client.HTTPConnection(*server.server_address)

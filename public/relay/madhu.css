@@ -1,0 +1,7 @@
+#listen{background:#b6a2ff;color:#0a0c16;font-weight:650;padding:14px 32px;border-radius:32px;font-size:16px}
+#listen[aria-pressed=true]{background:#193a3c;color:#8ef6de}
+#privacy{max-width:580px;margin:18px auto 24px;font-size:13px}
+#reply{margin-top:16px;font-size:18px;background:linear-gradient(105deg,#191932,#111522)}
+#heard{color:#b1a3e7;font-size:13px;margin-bottom:8px}#answer{max-height:340px;overflow:auto}
+#guide a{color:#82e6d5}footer{flex-wrap:wrap}#clock{color:#82e6d5}#guide input{margin-top:12px}
+@media(max-width:500px){.controls button{font-size:12px}#privacy{font-size:12px}.hero{padding-top:130px}canvas{height:130px}}

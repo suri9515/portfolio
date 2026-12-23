@@ -1,41 +1,39 @@
-# Relay 4 • offline personal assistant
+# Madhu • voice assistant for Windows and Android
 
-[Open Relay](https://portfolio-xv5m.vercel.app/relay/app.html) · [Download Windows ZIP](https://portfolio-xv5m.vercel.app/relay/Relay-Windows.zip)
+[Launch](https://portfolio-xv5m.vercel.app/relay/app.html) · [Download package](https://portfolio-xv5m.vercel.app/relay/Relay-Windows.zip) · [Classic offline shortcuts](https://portfolio-xv5m.vercel.app/relay/classic.html)
 
-Relay uses a built-in JavaScript command parser, word overlap for memory suggestions and dynamic time warping for short voice patterns. It needs no hosted AI, model download, key or subscription. It cannot generate general answers. It only returns learned text or offers related saved entries.
+## Start speaking
+Use a browser supporting SpeechRecognition (try Chrome or Edge). Tap Start listening once, grant access and keep the page visible. Say “Hey Madhu” and wait for “Yes?”, or speak a full command. No voice training needed in this mode. Say “confirm” or “cancel” within 15 seconds when prompted. Say “stop listening” to release the mic. Hiding the tab stops listening. Use a quiet room. Other people and recorded voices can trigger commands.
 
-## Setup
-- Android: open app.html online once in Chrome, then choose Add to Home screen. Let the initial download finish before disconnecting. Reload once if updating an old version.
-- Windows: stop any previous helper, extract the new ZIP to a fresh folder, install Python 3.10+ and run Start Relay.cmd. Keep the console open. The local tab works offline. Close the console to stop. No pip packages needed.
-- The Windows helper uses two loopback-only HTTP routes for app launches and drive status. It has no chat service. App launches require an on-screen confirmation. The origin check does not protect against other local programs. Only use on a trusted computer.
+The browser may process microphone audio online even before the wake phrase. Replies use browser speech synthesis. Recognition, spoken replies and continuous restarts depend on browser permissions and device support. No background or lock-screen access. Browser and system protections may require a tap for links, calls and sending messages. Each device acts independently.
 
-## Examples
-- remember my goal is VAPT
-- what is my goal?
-- teach DNS = Domain Name System
-- explain DNS
-- show memory
-- forget DNS
-- task Review my resume
-- complete task 1
-- note Interview at noon
-- find note interview
-- daily briefing
-- focus mode
-- calculate 18 times 4
-- open notepad (Windows)
-- system status (Windows)
+## Grok setup
+Grok is optional and usage may cost money. Start with a restricted key and spending limits in your [xAI console](https://console.x.ai/). Never put the key in source control, browser code, the access-code box or chat. The new assistant asks before sending a question and up to three recent Grok exchanges to the Responses API. Say “Hey Madhu, clear chat” to clear this context. Responses are text only. Never dictate passwords, financial or private account data.
 
-Choose Voice training, type a command and record a distinct phrase in a quiet room. Tap the microphone to repeat it and confirm the closest match. This is experimental sound matching, not transcription or speaker authentication. Continuous listening is optional and foreground only. Remove saved patterns in Voice training. Spoken replies require a local English system voice.
+### Local Windows
+Install Python 3.10 or newer. Extract all files to a new folder. Stop old helpers. Run Start Madhu.cmd. Enter your key at the hidden terminal prompt or skip with Enter. Use the local page it opens. Stop with Ctrl+C. Start Relay.cmd also works without Grok. Windows opens selected apps and standard folders only. This helper listens on 127.0.0.1. Other programs on your device can access the local service. Use only on a trusted computer.
 
-Notes, tasks, sound features and facts stay in unencrypted browser storage for the current origin. Do not store secrets. No device sync. Clearing site data removes memory. Timers require an awake tab. Web searches and directions only go online when you follow a link. Calls, texts and shares open device handlers for review.
+### Android
+For the hosted version configure the protected Vercel endpoint below. Alternatively use a local Python terminal such as Termux. Install Python, extract the download, change to the folder containing relay.py and run:
 
-For development, serve the directory over localhost and open app.html. Run python -m unittest for helper tests. Increment the service worker cache version whenever changing assets.
+    python relay.py --grok
 
-## Hey Madhu
-1. Select Hey Madhu, then Record Hey Madhu. Allow microphone access and say “Hey Madhu” once when prompted.
-2. Select Voice training, enter a command like daily briefing, select Record phrase and say “daily briefing”. Previously trained commands also work.
-3. Select Hey Madhu and Start listening. Say “Hey Madhu”, pause until AWAKE appears, then speak the trained command. Confirm Run shortcut. Listening continues until you stop it or hide the page.
-4. Choose Stop listening to release the microphone. To retrain or delete the wake pattern, open Hey Madhu again.
+Enter the key in the terminal. Keep it running and open http://127.0.0.1:8765/app.html in Chrome on the same phone. Android may suspend the terminal. The Android helper cannot open Windows apps.
 
-Use the same browser and device for training and listening. The matcher learns the recorded sound, not the spelling of words. Noise, changes in pronunciation or a similar phrase may cause missed or false wakes. This is not authentication. It cannot unlock a device or work with a closed browser or locked phone.
+### Hosted mobile and desktop
+The Next.js route pages/api/madhu.js stays disabled unless both server-only environment variables are set in Vercel. Add XAI_API_KEY and MADHU_ACCESS_TOKEN (a different random secret, at least 24 characters, preferably 32 random bytes in hex). Never use a NEXT_PUBLIC_ prefix. Redeploy, open Grok setup and enter only the access token. This token authorizes billable usage. Keep it private. Reload to clear it. The hosted site cannot control a laptop remotely.
+
+## Voice examples
+- Hey Madhu, take a note interview on Friday
+- Hey Madhu, add task review my résumé
+- Hey Madhu, read my tasks
+- Hey Madhu, complete task one
+- Hey Madhu, set a timer for five minutes
+- Hey Madhu, open Notepad
+- Hey Madhu, system status
+- Hey Madhu, directions to Bengaluru
+- Hey Madhu, text 5550100 saying I am on my way
+- Hey Madhu, draft an email I can join on Monday
+- Hey Madhu, ask Grok how to prepare for an interview
+
+Tasks and notes are unencrypted local browser data. Timers need an awake tab. A reminder task is a list entry, not a scheduled notification. External services receive queries when you open them. Run python -m unittest to test the helper.

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="theme-color"  content="#0a0c16"><title>Relay • Personal assistant</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="brand"><img src="icon.png" width="39" height="39" alt="">Relay</div><div class="controls"><button id="voice">Sound off</button><button id="help">Commands</button></div></header>
+<main><section class="hero"><canvas aria-hidden="true"></canvas><div id="badge">ON-DEVICE • CLASSIC</div>
+<h1>How can I help?</h1><p id="hint">Type a command or train a voice shortcut.</p></section>
+<form id="bar"><button id="mic" type="button" aria-label="Speak a command"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button><input id="query" aria-label="Command" autocomplete="off" maxlength="500" placeholder="Try “timer 10 minutes”"><button class="run" aria-label="Run command">↑</button></form>
+<div id="modes"><button id="madhu" aria-pressed="false">Hey Madhu · Off</button><button id="wake">Voice training</button><button id="ai">Memory</button><button id="brief">Daily briefing</button></div><div id="suggest"></div><div id="reply" role="status" hidden></div>
+<div class="grid"><section><div class="title"><h2>My tasks</h2><button id="addTask">+ Add</button></div><div id="tasks"></div></section>
+<section><div class="title"><h2>Quick notes</h2><button id="addNote">+ Add</button></div><div id="notes"></div></section></div>
+<footer><span>Saved in this browser</span><button id="setup">Device setup ↗</button></footer></main>
+<dialog><button id="close" aria-label="Close">×</button><h2 id="heading"></h2><div id="guide"></div></dialog>
+<script src="app.js"></script><script src="brain.js"></script><script src="plus.js"></script></body></html>
