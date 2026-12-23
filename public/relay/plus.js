@@ -1,49 +1,9 @@
-let waking=false,listener,historyLocal=[],busy=false;
-function stopWake(){
- waking=false;listener?.abort();$('wake').classList.remove('active');$('wake').textContent='Hey Relay · Off'
-}
-$('wake').onclick=()=>{
- if(waking)return stopWake();
- if(!Speech)return say('Voice recognition unavailable. Try Chrome or Edge.');
- if(!confirm('Listen while this page stays visible? Your browser may send microphone audio online, including speech before the wake phrase. Tap again to stop.'))return;
- waking=true;$('wake').classList.add('active');$('wake').textContent='Listening · Stop';
- const rec=listener=new Speech();rec.lang='en-IN';rec.continuous=true;
- rec.onresult=e=>{
- for(let i=e.resultIndex;i<e.results.length;i++){
- const m=e.results[i][0].transcript.trim().match(/^hey relay[, ]+(.+)/i);
- if(waking&&m&&!window.speechSynthesis?.speaking){
- if(/^stop listening/i.test(m[1]))stopWake();else run(m[1])
- }
- }};
- rec.onerror=e=>{if(waking&&e.error!=='no-speech'){stopWake();say('Listening stopped. Check microphone access.')}};
- rec.onend=()=>setTimeout(()=>{if(waking&&listener===rec)try{rec.start()}catch{stopWake()}},400);
- rec.start()
-};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWake()});
-async function request(path,payload){
- if(busy)return say('Wait for the current answer.');
- busy=true;reply.hidden=false;reply.textContent='Working…';
- try{
- const res=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
- if(!res.ok)throw Error();
- const answer=(await res.json()).reply;
- if(path==='chat')historyLocal=[...payload.messages,{role:'assistant',content:answer.slice(0,4000)}].slice(-8);
- say(answer)
- }catch{say(path==='astra'?'Astra unavailable. Check the helper’s API key, access, credits and internet connection.':path==='chat'?'Start Ollama and run ollama pull llama3.2:1b.':'Restart the Windows helper.')}
- finally{busy=false}
+async function statusReport(){
+ try{const r=await fetch('/status',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});say((await r.json()).reply)}
+ catch{say('Restart the Windows helper.')}
 }
 function advanced(s){
- const match=s.match(/^(?:ask )?astra[ ,]+(.+)/i);
- if(match){
- if(!local){guide(true);return true}
- stopWake();reply.hidden=false;reply.replaceChildren();
- el(reply,'div','Paid GPT-6.3 Astra request • Only this question will be sent to OpenAI.').className='prompt';
- el(reply,'div',match[1]);
- btn(reply,'Send to Astra',()=>request('astra',{prompt:match[1]}));btn(reply,'Cancel',()=>say('Cancelled.'))
- }else if(/^ask /i.test(s)){
- if(local)request('chat',{messages:[...historyLocal,{role:'user',content:s.slice(4)}]});else guide(true)
- }else if(/^clear chat$/i.test(s)){historyLocal=[];say('Local chat memory cleared.')}
- else if(/^system status$/i.test(s)){if(local)request('status',{});else guide(true)}
+ if(/^system status$/i.test(s)){if(local)statusReport();else guide(true)}
  else if(/^(daily )?briefing$/i.test(s)){
  const todo=data.tasks.filter(x=>!x.done);say(new Date().toLocaleString()+'\n'+todo.length+' tasks left. '+todo.slice(0,3).map(x=>x.text).join(' • ')+(data.end?'\nTimer running.':''))
  }else if(/^focus mode$/i.test(s)){run('timer 25 minutes')}
@@ -58,14 +18,6 @@ function advanced(s){
  }else return false;
  return true
 }
-$('ai').textContent='AI chat';
-$('ai').onclick=()=>{
- if(!local)return guide(true);
- $('heading').textContent='Choose a model';const g=$('guide');g.replaceChildren();
- el(g,'p','Ollama runs locally and keeps four exchanges in this tab. Astra uses your paid OpenAI API account and receives one question per confirmation.');
- for(const [label,prefix] of [['Local • free','ask '],['Astra • paid','astra ']])btn(g,label,()=>{modal.close();draft(prefix)});
- modal.showModal()
-};
 function orbit(time){
  const w=cv.width=cv.clientWidth*2,h=cv.height=cv.clientHeight*2;
  ctx.translate(w/2,h/2);ctx.globalCompositeOperation='lighter';

@@ -1,6 +1,12 @@
-const cacheName='relay-2';
-self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(c=>c.addAll(['./app.html','./style.css','./app.js','./plus.js','./icon.png','./small.png','./manifest.webmanifest']))));
-self.addEventListener('fetch',event=>{
- if(event.request.method!=='GET'||!event.request.url.startsWith(self.registration.scope))return;
- event.respondWith(fetch(event.request).catch(()=>caches.match(event.request)));
+const version='relay-3';
+const files=['app.html','style.css','app.js','brain.js','plus.js','icon.png','small.png','manifest.webmanifest'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(version);await c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})));await self.skipWaiting()
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ await Promise.all(['relay-1','relay-2'].map(k=>caches.delete(k)));await self.clients.claim()
+})()));
+self.addEventListener('fetch',e=>{
+ if(e.request.method==='GET'&&files.some(f=>e.request.url===new URL(f,self.registration.scope).href))
+ e.respondWith(caches.open(version).then(c=>c.match(e.request)).then(r=>r||fetch(e.request)))
 });
