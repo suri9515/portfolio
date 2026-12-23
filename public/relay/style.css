@@ -3,3 +3,4 @@
 #modes{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}#modes button{font-size:14px;color:#c6c2e5}#modes button.active{background:#113b3e;color:#86f5da}#reply{white-space:pre-wrap}#reply .prompt{font-size:14px;color:#ac9cff;margin-bottom:8px}#badge{margin-top:9px}.hero{padding-top:182px}canvas{height:185px}#suggest{margin:8px 0 22px}#guide code{display:block;padding:10px;background:#060916;color:#90e6dc}
 @media(max-width:600px){.hero{padding-top:142px}canvas{height:146px}#modes{gap:0}#modes button{font-size:12px;padding:7px}#suggest button{font-size:12px}}
 #guide input{display:block;width:100%;border:1px solid #69688f;border-radius:10px;padding:12px;margin-bottom:12px}#guide input:focus{border-color:#82e6d5}
+#madhu[aria-pressed=true]{color:#82e6d5;background:#133533}#madhu.ready{background:#593686;color:white}#modes{flex-wrap:wrap}

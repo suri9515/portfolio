@@ -68,45 +68,115 @@ function distance(a,b){
  }
  return prev[b.length]/Math.max(a.length,b.length)
 }
-let recording=false;
-async function listen(command){
- if(recording)return;
- recording=true;let stream,ctx;
- try{
- if(!navigator.mediaDevices?.getUserMedia||!window.AudioContext)throw Error();
- stream=await navigator.mediaDevices.getUserMedia({audio:true});
- ctx=new AudioContext();await ctx.resume();
- const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0;src.connect(an);
- const bins=new Float32Array(an.frequencyBinCount),frames=[];
- $('mic').classList.add('on');reply.hidden=false;reply.textContent='Speak now • 2.5 seconds';
- const start=performance.now();
- while(performance.now()-start<2500&&!document.hidden){
- await new Promise(resolve=>setTimeout(resolve,32));an.getFloatFrequencyData(bins);
+let session=null;
+const wakeButton=$('madhu');
+function stopListening(){
+ const old=session;session=null;
+ old?.stream?.getTracks().forEach(t=>t.stop());
+ old?.ctx?.close();
+ $('mic').classList.remove('on');
+ wakeButton.setAttribute('aria-pressed','false');
+ wakeButton.classList.remove('ready');wakeButton.textContent='Hey Madhu · Off';
+ if(old?.mode==='wake')$('badge').textContent=local?'WINDOWS • LOCAL':'ON-DEVICE • RELAY 4'
+}
+function sample(an,bins,rate){
+ an.getFloatFrequencyData(bins);
  const bands=Array(20).fill(-90);
  for(let i=1;i<bins.length;i++){
- const hz=i*ctx.sampleRate/an.fftSize;if(hz<100||hz>=6000)continue;
+ const hz=i*rate/an.fftSize;if(hz<100||hz>=6000)continue;
  const k=Math.min(19,Math.floor(20*Math.log(hz/100)/Math.log(60)));
  bands[k]=Math.max(bands[k],bins[i])
  }
- frames.push(bands)
- }
- const loud=frames.filter(x=>Math.max(...x)>-57).map(x=>{
- const mean=x.reduce((a,b)=>a+b)/x.length;
- const centered=x.map(n=>n-mean);const norm=Math.hypot(...centered)||1;
+ if(Math.max(...bands)<=-57)return null;
+ const mean=bands.reduce((a,b)=>a+b)/bands.length;
+ const centered=bands.map(n=>n-mean),norm=Math.hypot(...centered)||1;
  return centered.map(n=>+(n/norm).toFixed(4))
- });
- if(loud.length<6||document.hidden)return say('No clear phrase. Try again in a quiet room.');
- if(command){
- data.clips=data.clips.filter(c=>c.command!==command);data.clips.unshift({command,frames:loud});say('Shortcut saved. Tap the microphone to try it.');save()
- }else{
- const matches=data.clips.map(c=>({command:c.command,d:distance(loud,c.frames)})).sort((a,b)=>a.d-b.d);
- if(!matches.length||matches[0].d>.29||matches[1]&&matches[1].d-matches[0].d<.015)return say('No clear match. Try again or type a command.');
- const choice=matches[0].command;say('Did you mean “'+choice+'”?');btn(reply,'Run shortcut',()=>run(choice));btn(reply,'Cancel',()=>say('Cancelled.'))
- }
- }catch{say('Microphone unavailable. Check permission or use typed commands.')}
- finally{stream?.getTracks().forEach(t=>t.stop());ctx?.close();recording=false;$('mic').classList.remove('on')}
 }
-function train(){
+function suggestCommand(frames){
+ const matches=data.clips.map(c=>({command:c.command,d:distance(frames,c.frames)})).sort((a,b)=>a.d-b.d);
+ if(!matches.length||matches[0].d>.29||matches[1]&&matches[1].d-matches[0].d<.015)return say('No clear match. Try again or type a command.');
+ const choice=matches[0].command;say('Did you mean “'+choice+'”?');
+ btn(reply,'Run shortcut',()=>run(choice));btn(reply,'Cancel',()=>say('Cancelled.'))
+}
+function wakeMatch(frames){
+ const ref=data.madhu;
+ if(frames.length<6||frames.length<ref.length*.57||frames.length>ref.length*1.65)return false;
+ const score=distance(frames,ref);
+ return score<.22&&!data.clips.some(c=>distance(frames,c.frames)<score+.015)
+}
+async function listen(command,mode='single'){
+ stopListening();
+ const active=session={mode};
+ if(mode==='wake'){
+ $('badge').textContent='WAITING FOR HEY MADHU';wakeButton.textContent='Stop listening';wakeButton.setAttribute('aria-pressed','true')
+ }
+ try{
+ const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ if(active!==session){stream.getTracks().forEach(t=>t.stop());return}
+ active.stream=stream;
+ const ctx=active.ctx=new AudioContext();await ctx.resume();
+ if(active!==session)return;
+ const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0;src.connect(an);
+ const bins=new Float32Array(an.frequencyBinCount);
+ $('mic').classList.add('on');reply.hidden=false;
+ const waiting='Listening for “Hey Madhu” • Pause after the phrase.';
+ reply.textContent=mode==='wake'?waiting:mode==='train'?'Say “Hey Madhu” now • 2.5 seconds':'Speak now • 2.5 seconds';
+ let frames=[],quiet=0,awake=false,deadline=performance.now()+2500;
+ while(active===session&&!document.hidden){
+ await new Promise(resolve=>setTimeout(resolve,32));
+ if(active!==session||document.hidden)return;
+ if(!stream.active)throw Error();
+ const frame=sample(an,bins,ctx.sampleRate);
+ if(mode!=='wake'){
+ if(frame)frames.push(frame);
+ if(performance.now()<deadline)continue;
+ if(frames.length<6)return say('No clear phrase. Try again in a quiet room.');
+ if(mode==='train'){
+ data.madhu=frames;say('Wake phrase saved. Tap Hey Madhu to enable listening.');save()
+ }else if(command){
+ data.clips=data.clips.filter(c=>c.command!==command);data.clips.unshift({command,frames});say('Shortcut saved. Tap the microphone to try it.');save()
+ }else suggestCommand(frames);
+ return
+ }
+ if(window.speechSynthesis?.speaking||modal.open){frames=[];quiet=0;continue}
+ if(frame){frames.push(frame);quiet=0}else quiet++;
+ if(awake&&performance.now()>deadline){
+ awake=false;frames=[];quiet=0;wakeButton.classList.remove('ready');$('badge').textContent='WAITING FOR HEY MADHU';reply.textContent=waiting;continue
+ }
+ if(!frames.length||quiet<10&&frames.length<80)continue;
+ const chunk=frames;frames=[];quiet=0;
+ if(!awake){
+ if(!wakeMatch(chunk))continue;
+ awake=true;deadline=performance.now()+5500;wakeButton.classList.add('ready');
+ $('badge').textContent='AWAKE • SAY YOUR SHORTCUT';reply.textContent='I’m listening. Say your trained command now.';
+ }else if(chunk.length>=6){
+ awake=false;wakeButton.classList.remove('ready');$('badge').textContent='WAITING FOR HEY MADHU';
+ suggestCommand(chunk)
+ }
+ }
+ }catch{if(session===active)say('Microphone unavailable. Check permission or use typed commands.')}
+ finally{if(session===active)stopListening()}
+}
+function configureWake(){
+ $('heading').textContent='Hey Madhu';const g=$('guide');g.replaceChildren();
+ el(g,'p','Record “Hey Madhu” in a quiet room. Each time you enable listening, keep this page visible. Say the wake phrase, wait for the awake indicator, then say a trained shortcut. Confirm the suggestion before it runs.');
+ el(g,'p','Audio is processed here. Only a sound pattern is saved. Matching is approximate. Stop listening or hide this tab to release the microphone.');
+ if(data.madhu&&data.clips.length)btn(g,'Start listening',()=>{modal.close();listen(null,'wake')});
+ btn(g,data.madhu?'Retrain Hey Madhu':'Record Hey Madhu',()=>{modal.close();listen(null,'train')});
+ btn(g,'Train a command',()=>{modal.close();train()});
+ if(data.madhu)btn(g,'Forget wake phrase',()=>{delete data.madhu;save();modal.close();say('Wake phrase removed.')});
+ modal.showModal()
+}
+wakeButton.onclick=()=>{
+ if(session){stopListening();reply.textContent='Microphone stopped.';return}
+ configureWake()
+};
+function hideMic(){
+ if(session){stopListening();reply.textContent='Microphone stopped. Enable listening again when ready.'}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hideMic()});
+window.addEventListener('pagehide',hideMic);
+function train(){stopListening();
  $('heading').textContent='Train a voice shortcut';const g=$('guide');g.replaceChildren();
  el(g,'p','Type a command, then record a short phrase. Relay stores a sound pattern locally. Matching is approximate, so review each suggestion.');
  const input=el(g,'input','');input.placeholder='Example: daily briefing';input.maxLength=180;input.value=field.value;

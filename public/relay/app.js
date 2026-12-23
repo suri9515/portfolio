@@ -57,7 +57,7 @@ function tick(){
 }
 setInterval(tick,500);
 function run(raw){
- const s=raw.trim().replace(/^(?:hey relay[, ]*|please )/i,'').replace(/[.!]$/,'');
+ const s=raw.trim().replace(/^(?:hey (?:madhu|relay)[, ]*|please )/i,'').replace(/[.!]$/,'');
  let m;
  if(!s)return guide(false);
  if(brain(s)||advanced(s))return;
