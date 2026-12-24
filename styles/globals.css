@@ -3,25 +3,27 @@
 @tailwind utilities;
 
 :root {
-  --bg: #091116;
-  --panel: #101d24;
-  --line: #263740;
-  --text: #f2f7f8;
-  --muted: #afc0ca;
-  --green: #63e6c2;
-  --ink: #05231e;
-  --tint: #132f2e;
+  --bg: #0c0b1c;
+  --panel: #17152e;
+  --line: #393457;
+  --text: #f7f6ff;
+  --muted: #bcbad5;
+  --accent: #c0a8ff;
+  --ink: #1d113b;
+  --tint: #302553;
+  --gold: #ffd181;
   color-scheme: dark;
 }
 :root.light {
-  --bg: #f5f9f8;
+  --bg: #f8f7ff;
   --panel: white;
-  --line: #c6dad7;
-  --text: #10232b;
-  --muted: #465c67;
-  --green: #006951;
+  --line: #d8d3ed;
+  --text: #191431;
+  --muted: #514c6a;
+  --accent: #6034ba;
   --ink: #fff;
-  --tint: #dff4ee;
+  --tint: #ede6ff;
+  --gold: #884900;
   color-scheme: light;
 }
 body {
@@ -74,7 +76,7 @@ nav,
 }
 .mark,
 .primary {
-  background: var(--green);
+  background: var(--accent);
   color: var(--ink);
 }
 nav {
@@ -97,7 +99,7 @@ nav [aria-current],
 h1 span,
 .badge,
 small {
-  color: var(--green);
+  color: var(--accent);
 }
 .theme,
 .secondary,
@@ -186,7 +188,7 @@ small {
 .filters button:hover,
 .filters [aria-pressed="true"] {
   background: var(--tint);
-  border-color: var(--green);
+  border-color: var(--accent);
 }
 .visual {
   position: relative;
@@ -213,7 +215,7 @@ small {
 .orbit:before {
   inset: -2px;
   border: 3px solid transparent;
-  border-right-color: var(--green);
+  border-right-color: var(--accent);
   transform: rotate(-24deg);
 }
 .orbit:after {
@@ -260,7 +262,7 @@ small {
   height: 44px;
 }
 .card:hover {
-  border-color: var(--green);
+  border-color: var(--accent);
 }
 h3 {
   font-size: 23px;
@@ -302,7 +304,7 @@ footer {
   font-size: 14px;
 }
 :focus-visible {
-  outline: 3px solid var(--green);
+  outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
 @media (max-width: 850px) {
@@ -376,4 +378,19 @@ footer {
   .card {
     padding: 22px;
   }
+}
+
+
+.status, h1 span, .kicker {
+  color: var(--gold);
+}
+.mark, .primary {
+  background: linear-gradient(115deg, var(--accent), #9e9aff);
+}
+.light .mark, .light .primary {
+  background: linear-gradient(115deg, var(--accent), #4643aa);
+}
+::selection {
+  color: var(--bg);
+  background: var(--gold);
 }

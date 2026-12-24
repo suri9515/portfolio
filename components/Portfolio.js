@@ -181,16 +181,16 @@ function Sculpture() {
       const order=ribs.map(r=>({...r,z:project(r.center)[2]})).sort((a,b)=>a.z-b.z);
       for(const {ring,z,i} of order){
         const f=(z+4)/8, glow=Math.pow((1+cos(i*tau/80-phase*3))/2,7);
-        const hue=165+39*(1-f)+17*sin(i*tau/240);
+        const hue=282-52*(1-f)+14*sin(i*tau/240);
         ctx.beginPath();
         for(const p of ring){
           const [x,y]=project(p);
           ctx.lineTo(x,y);
         }
         ctx.closePath();
-        ctx.fillStyle=light?'rgba(225,247,248,.21)':'rgba(4,15,29,.21)';
+        ctx.fillStyle=light?'rgba(240,236,255,.21)':'rgba(12,8,35,.21)';
         ctx.fill();
-        ctx.strokeStyle='hsl('+hue+' 90% '+(light?19+f*15:17+45*f+glow*18)+'%)';
+        ctx.strokeStyle='hsl('+hue+' 90% '+(light?29+f*17:34+40*f+glow*15)+'%)';
         ctx.lineWidth=.55+f*.72;
         ctx.stroke();
       }
@@ -237,7 +237,7 @@ function Sculpture() {
     };
   },[]);
   return <figure className="sculpt">
-    <canvas ref={surface} width="500" height="500" role="img" aria-label="Interactive 3D trefoil knot woven from teal wire loops"
+    <canvas ref={surface} width="500" height="500" role="img" aria-label="Interactive 3D trefoil knot woven from violet and indigo wire loops"
       onPointerDown={e=>engine.current?.start(e)} onPointerMove={e=>engine.current?.move(e)}
       onLostPointerCapture={()=>engine.current?.end()}/>
     <figcaption>
@@ -440,21 +440,21 @@ export default function Portfolio({ page }) {
       <style jsx global>{`
         .hero {grid-template-columns:1.13fr 1fr;gap:1%;padding:42px 0 50px}
         .hero h1 {font-size:clamp(44px,5.25vw,73px)}
-        .hero h2 {color:var(--green);font-size:clamp(19px,1.62vw,23px)}
+        .hero h2 {color:var(--accent);font-size:clamp(19px,1.62vw,23px)}
         .hero p {max-width:48ch}
         .sculpt {position:relative;isolation:isolate;min-width:0}
-        .sculpt:before {content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,#00e5c41c,transparent 68%),radial-gradient(var(--line) .9px,transparent 1px) center/19px 19px;mask-image:radial-gradient(ellipse,black 40%,transparent 73%)}
+        .sculpt:before {content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,#8958ff35,transparent 68%),radial-gradient(var(--line) .9px,transparent 1px) center/19px 19px;mask-image:radial-gradient(ellipse,black 40%,transparent 73%)}
         .sculpt canvas {width:100%;aspect-ratio:1;cursor:grab;touch-action:pan-y}
         .sculpt canvas:active {cursor:grabbing}
         .sculpt figcaption {display:flex;justify-content:center;gap:6px;margin-top:-26px;position:relative}
         .sculpt button {font:13px monospace;color:var(--muted);min-width:42px;height:40px;border-radius:22px;border:1px solid var(--line);background:var(--bg);padding:0 13px}
-        .sculpt button:hover,.sculpt button:focus-visible {color:var(--green);border-color:currentColor}
+        .sculpt button:hover,.sculpt button:focus-visible {color:var(--accent);border-color:currentColor}
         .profileHeading {display:flex;gap:20px;align-items:center}
-        .profileHeading img {width:78px;border-radius:50%;border:2px solid var(--green)}
+        .profileHeading img {width:78px;border-radius:50%;border:2px solid var(--accent)}
         .profileHeading .kicker {margin:0 0 5px}
         @media (hover:hover) and (prefers-reduced-motion:no-preference){
           .card {transform-style:preserve-3d;transition:transform .22s,box-shadow .22s}
-          .card:hover {transform:perspective(900px) rotateX(5deg) rotateY(-4deg) translateY(-5px);box-shadow:0 18px 34px #00182533}
+          .card:hover {transform:perspective(900px) rotateX(5deg) rotateY(-4deg) translateY(-5px);box-shadow:0 18px 34px #21105436}
           .card .badge {transform:translateZ(24px)}
         }
         @media(max-width:680px){
