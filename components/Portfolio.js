@@ -1,5 +1,5 @@
 import Head from "next/head";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const github = "https://github.com/suri9515";
 const linkedin =
@@ -143,6 +143,111 @@ function Header({ page }) {
     </header>
   );
 }
+// A trefoil sampled in 3D. Each rib lies in the plane normal to the curve.
+function Sculpture() {
+  const surface = useRef(null);
+  const [moving, setMoving] = useState(false);
+  const engine = useRef(null);
+  useEffect(() => {
+    const canvas = surface.current, ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const {sin,cos,PI,hypot} = Math, tau = 2*PI;
+    const point = t => [sin(t)+2*sin(2*t),cos(t)-2*cos(2*t),-sin(3*t)];
+    const unit = a => a.map(x=>x/hypot(...a));
+    const cross = ([a,b,c],[x,y,z]) => [b*z-c*y,c*x-a*z,a*y-b*x];
+    const ribs = Array.from({length:240},(_,i)=>{
+      const t=i*tau/240, center=point(t);
+      const tangent=unit(point(t+.001).map((v,k)=>v-center[k]));
+      const u=unit(cross(tangent,[0,0,1])), v=cross(tangent,u);
+      const ring=Array.from({length:32},(_,j)=>{
+        const a=j*tau/32;
+        return center.map((x,k)=>x+.61*(cos(a)*u[k]+sin(a)*v[k]));
+      });
+      return {center,ring,i};
+    });
+    const motion=matchMedia("(prefers-reduced-motion: reduce)");
+    let spin=!motion.matches, visible=false, frame, last=0, drag=null;
+    let angle=.36, tilt=-.29, phase=0;
+    function draw() {
+      const light=document.documentElement.classList.contains("light");
+      const sx=sin(tilt),cx=cos(tilt),sy=sin(angle),cy=cos(angle);
+      function project([x,y,z]){
+        const a=x*cy+z*sy,b=z*cy-x*sy,d=b*cx+y*sx;
+        const scale=56/(1-d/14);
+        return [250+a*scale,225+(y*cx-b*sx)*scale,d];
+      }
+      ctx.setTransform(canvas.width/500,0,0,canvas.height/500,0,0);
+      ctx.clearRect(0,0,500,500);
+      const order=ribs.map(r=>({...r,z:project(r.center)[2]})).sort((a,b)=>a.z-b.z);
+      for(const {ring,z,i} of order){
+        const f=(z+4)/8, glow=Math.pow((1+cos(i*tau/80-phase*3))/2,7);
+        const hue=165+39*(1-f)+17*sin(i*tau/240);
+        ctx.beginPath();
+        for(const p of ring){
+          const [x,y]=project(p);
+          ctx.lineTo(x,y);
+        }
+        ctx.closePath();
+        ctx.fillStyle=light?'rgba(225,247,248,.21)':'rgba(4,15,29,.21)';
+        ctx.fill();
+        ctx.strokeStyle='hsl('+hue+' 90% '+(light?19+f*15:17+45*f+glow*18)+'%)';
+        ctx.lineWidth=.55+f*.72;
+        ctx.stroke();
+      }
+    }
+    function tick(now){
+      if(now-last>=32){
+        const dt=Math.min(now-last,60)/1000;
+        last=now; phase+=dt*.45; angle+=dt*.19;
+        draw();
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    function update(){
+      cancelAnimationFrame(frame);
+      if(visible && !document.hidden){
+        draw();
+        if(spin && !drag) frame=requestAnimationFrame(tick);
+      }
+      setMoving(spin);
+    }
+    const resize=new ResizeObserver(()=>{
+      canvas.width=canvas.height=Math.round(canvas.clientWidth*Math.min(devicePixelRatio,2));
+      update();
+    });
+    resize.observe(canvas);
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()});
+    observer.observe(canvas);
+    const theme=new MutationObserver(update);
+    theme.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    const preference=()=>{spin=!motion.matches;update()};
+    motion.addEventListener('change',preference);
+    document.addEventListener('visibilitychange',update);
+    engine.current={
+      toggle(){spin=!spin;update()},
+      start(e){canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,tilt];update()},
+      move(e){if(!drag)return;angle=drag[2]+(e.clientX-drag[0])*.012;tilt=drag[3]+(e.clientY-drag[1])*.012;draw()},
+      end(){drag=null;update()},
+      turn(direction){angle+=direction*.26;draw()}
+    };
+    return ()=>{
+      cancelAnimationFrame(frame);resize.disconnect();observer.disconnect();theme.disconnect();
+      document.removeEventListener('visibilitychange',update);
+      motion.removeEventListener('change',preference);
+    };
+  },[]);
+  return <figure className="sculpt">
+    <canvas ref={surface} width="500" height="500" role="img" aria-label="Interactive 3D trefoil knot woven from teal wire loops"
+      onPointerDown={e=>engine.current?.start(e)} onPointerMove={e=>engine.current?.move(e)}
+      onLostPointerCapture={()=>engine.current?.end()}/>
+    <figcaption>
+      <button aria-label="Rotate left" onClick={()=>engine.current?.turn(-1)}>←</button>
+      <button onClick={()=>engine.current?.toggle()}>{moving?'Pause':'Play'}</button>
+      <button aria-label="Rotate right" onClick={()=>engine.current?.turn(1)}>→</button>
+    </figcaption>
+  </figure>;
+}
+
 function Intro() {
   return (
     <section className="hero wrap">
@@ -169,16 +274,7 @@ function Intro() {
           </a>
         </div>
       </div>
-      <div className="visual">
-        <div className="orbit">
-          <img
-            src="/surendra.webp"
-            width="760"
-            height="760"
-            alt="Venkata Surendra Reddy Allampati"
-          />
-        </div>
-      </div>
+      <Sculpture />
     </section>
   );
 }
@@ -256,8 +352,8 @@ function Experience({ full }) {
   const H = full ? "h1" : "h2";
   return (
     <section className="wrap block">
-      <div className="kicker">02 / Background</div>
-      <H>Experience</H>
+      <div className="profileHeading"><img src="/surendra.webp" width="78" height="78" alt="Surendra Reddy"/><div><div className="kicker">02 / Background</div>
+      <H>Experience</H></div></div>
       <div className="timeline">
         {[
           [
@@ -341,6 +437,33 @@ export default function Portfolio({ page }) {
         />
         <meta property="og:title" content={title} />
       </Head>
+      <style jsx global>{`
+        .hero {grid-template-columns:1.13fr 1fr;gap:1%;padding:42px 0 50px}
+        .hero h1 {font-size:clamp(44px,5.25vw,73px)}
+        .hero h2 {color:var(--green);font-size:clamp(19px,1.62vw,23px)}
+        .hero p {max-width:48ch}
+        .sculpt {position:relative;isolation:isolate;min-width:0}
+        .sculpt:before {content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,#00e5c41c,transparent 68%),radial-gradient(var(--line) .9px,transparent 1px) center/19px 19px;mask-image:radial-gradient(ellipse,black 40%,transparent 73%)}
+        .sculpt canvas {width:100%;aspect-ratio:1;cursor:grab;touch-action:pan-y}
+        .sculpt canvas:active {cursor:grabbing}
+        .sculpt figcaption {display:flex;justify-content:center;gap:6px;margin-top:-26px;position:relative}
+        .sculpt button {font:13px monospace;color:var(--muted);min-width:42px;height:40px;border-radius:22px;border:1px solid var(--line);background:var(--bg);padding:0 13px}
+        .sculpt button:hover,.sculpt button:focus-visible {color:var(--green);border-color:currentColor}
+        .profileHeading {display:flex;gap:20px;align-items:center}
+        .profileHeading img {width:78px;border-radius:50%;border:2px solid var(--green)}
+        .profileHeading .kicker {margin:0 0 5px}
+        @media (hover:hover) and (prefers-reduced-motion:no-preference){
+          .card {transform-style:preserve-3d;transition:transform .22s,box-shadow .22s}
+          .card:hover {transform:perspective(900px) rotateX(5deg) rotateY(-4deg) translateY(-5px);box-shadow:0 18px 34px #00182533}
+          .card .badge {transform:translateZ(24px)}
+        }
+        @media(max-width:680px){
+          .hero {flex-direction:column;gap:18px;padding:42px 0 30px}
+          .hero h1 {font-size:clamp(31px,10vw,56px)}
+          .sculpt {width:min(100%,370px);align-self:center}
+          .sculpt figcaption {margin-top:-12px}
+        }
+      `}</style>
       <Header page={page} />
       <main>
         {home && <Intro />}
